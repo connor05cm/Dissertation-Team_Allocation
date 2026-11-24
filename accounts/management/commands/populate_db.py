@@ -7,12 +7,22 @@ from django.db import IntegrityError, transaction
 from accounts.models import Course, Enrolment, Preference, User
 
 
+# Combine ten first names and ten last names to give each seed account a stable name.
+FIRST_NAMES = ("Alex", "Amira", "Avery", "Daniel", "Ellie", "Imani", "Jamie", "Maya", "Noah", "Priya")
+LAST_NAMES = ("Ahmed", "Brown", "Chen", "Clarke", "Davies", "Khan", "Morgan", "Patel", "Singh", "Wilson")
+
+
 class Command(BaseCommand):
     help = "Create development students, coordinators, courses and preferences."
 
     def handle(self, *args, **options):
         #generate ids for users and courses
-        student_usernames = [f"student_{i:03d}" for i in range(1, 101)]
+        student_names = {
+            f"student_{index:03d}": (first_name, last_name)
+            for index, (first_name, last_name) in enumerate(
+                ((first, last) for first in FIRST_NAMES for last in LAST_NAMES), start=1,
+            )
+        }
         coordinator_usernames = [f"coordinator_{i:02d}" for i in range(1, 6)]
         course_ids = [f"course_{i:02d}" for i in range(1, 6)]
         password = "Password123!"
@@ -24,27 +34,60 @@ class Command(BaseCommand):
             with transaction.atomic():
                 #check if any users or courses exist
                 existing_users = list(User.objects.filter(
-                    username__in=student_usernames + coordinator_usernames,
+                    username__in=[*student_names, *coordinator_usernames],
                 ).values_list("username", flat=True))
                 existing_courses = list(Course.objects.filter(
                     course_id__in=course_ids,
                 ).values_list("course_id", flat=True))
-                #stop if overwriting
+                # On a rerun, use the seed course and enrolment records to identify seed students.
                 if existing_users or existing_courses:
-                    conflicts = existing_users + existing_courses
-                    raise CommandError(
-                        "Population stopped: generated usernames or course IDs "
-                        "already exist: " + ", ".join(sorted(conflicts))
-                    )
+                    seed_course_ids = [
+                        course_id
+                        for index, (course_id, coordinator_username) in enumerate(
+                            zip(course_ids, coordinator_usernames), start=1,
+                        )
+                        if Course.objects.filter(
+                            pk=course_id, title=f"Development Course {index}",
+                            coordinator__username=coordinator_username,
+                            coordinator__role=User.Role.COORDINATOR,
+                        ).exists()
+                    ]
+                    if not seed_course_ids:
+                        raise CommandError(
+                            "Population stopped: generated usernames or course IDs already exist "
+                            "without any matching development courses."
+                        )
+
+                    updated = 0
+                    students = User.objects.filter(
+                        username__in=student_names, role=User.Role.STUDENT,
+                        enrolments__course_id__in=seed_course_ids,
+                    ).distinct()
+                    for student in students:
+                        first_name, last_name = student_names[student.username]
+                        fields = []
+                        if not student.first_name.strip():
+                            student.first_name = first_name
+                            fields.append("first_name")
+                        if not student.last_name.strip():
+                            student.last_name = last_name
+                            fields.append("last_name")
+                        if fields:
+                            student.save(update_fields=fields)
+                            updated += 1
+                    self.stdout.write(f"Filled missing names for {updated} development students.")
+                    return
 #create 100 students and 5 coordinators
                 students = []
                 coordinators = []
                 for usernames, role, users in (
-                    (student_usernames, User.Role.STUDENT, students),
+                    (student_names, User.Role.STUDENT, students),
                     (coordinator_usernames, User.Role.COORDINATOR, coordinators),
                 ):
                     for username in usernames:
                         user = User(username=username, role=role)
+                        if role == User.Role.STUDENT:
+                            user.first_name, user.last_name = student_names[username]
                         user.set_password(password)
                         user.full_clean()
                         user.save()

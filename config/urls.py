@@ -18,11 +18,12 @@ from django.contrib import admin
 from django.contrib.auth.views import LogoutView
 from django.urls import path
 
-from accounts.views import RoleLoginView, student_courses
+from accounts.views import RoleLoginView, student_course_detail, student_courses
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('login/', RoleLoginView.as_view(), name='login'),
     path('logout/', LogoutView.as_view(next_page='login'), name='logout'),
     path('student/courses/', student_courses, name='student_courses'),
+    path('student/courses/<path:course_id>/', student_course_detail, name='student_course_detail'),
 ]

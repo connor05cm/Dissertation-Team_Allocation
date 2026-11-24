@@ -62,7 +62,8 @@ label {
     font-weight: bold;
 }
 
-input:not([type="hidden"]) {
+input:not([type="hidden"]),
+select {
     width: 100%;
     padding: 10px 12px;
     border: 1px solid #758393;
@@ -88,6 +89,7 @@ button:hover {
 }
 
 input:focus-visible,
+select:focus-visible,
 button:focus-visible,
 a:focus-visible {
     outline: 3px solid #2168af;
@@ -102,4 +104,70 @@ a:focus-visible {
 
 input[aria-invalid="true"] {
     border-color: #a01818;
+}
+
+.course-detail-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+}
+
+#choices-form fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+}
+
+.ranked-choices {
+    padding-left: 28px;
+}
+
+.ranked-choices li + li {
+    margin-top: 8px;
+}
+
+.choice-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #758393;
+    border-radius: 4px;
+    background: #eef3f8;
+    vertical-align: middle;
+}
+
+.choice-row span {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.ranked-choices li[draggable="true"] {
+    cursor: grab;
+}
+
+.ranked-choices li[draggable="true"] .choice-row::before {
+    content: "";
+    flex: 0 0 12px;
+    height: 18px;
+    background: radial-gradient(circle, #394b5f 2px, transparent 2.5px) 0 0 / 6px 6px;
+}
+
+.choice-row button {
+    padding: 0 6px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+}
+
+.choice-row button:focus-visible {
+    color: #a01818;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: default;
 }

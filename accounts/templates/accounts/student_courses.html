@@ -7,7 +7,11 @@
         <h1>My Courses</h1>
         <ul class="course-list">
             {% for course in courses %}
-                <li><strong>{{ course.course_id }}</strong> — {{ course.title }}</li>
+                <li>
+                    <a href="{% url 'student_course_detail' course.course_id %}">
+                        <strong>{{ course.course_id }}</strong> — {{ course.title }}
+                    </a>
+                </li>
             {% empty %}
                 <li>You’re not enrolled in any courses yet.</li>
             {% endfor %}

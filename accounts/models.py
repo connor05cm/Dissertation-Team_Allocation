@@ -1,8 +1,15 @@
+from datetime import timedelta
+
 from django.conf import settings
 from django.contrib.auth.models import AbstractUser
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models
+from django.utils import timezone
+
+
+def default_preference_deadline():
+    return timezone.now() + timedelta(weeks=1)
 
 #user model for roles
 class User(AbstractUser):
@@ -17,6 +24,7 @@ class User(AbstractUser):
 class Course(models.Model):
     course_id = models.CharField(max_length=20, primary_key=True)
     title = models.CharField(max_length=255)
+    preference_deadline = models.DateTimeField(default=default_preference_deadline)
     max_preferences = models.PositiveSmallIntegerField(
         default=5, validators=[MinValueValidator(1)],
     )
