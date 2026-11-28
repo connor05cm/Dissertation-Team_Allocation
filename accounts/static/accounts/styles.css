@@ -34,6 +34,49 @@ body {
     width: 800px;
 }
 
+.coordinator-course-panel {
+    max-width: calc(100% - 24px);
+    padding-inline: clamp(16px, 4vw, 32px);
+}
+
+.coordinator-course-heading {
+    position: relative;
+}
+
+.coordinator-course-heading h1 {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline-end: 56px;
+    overflow-wrap: anywhere;
+}
+
+.course-settings > summary {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    list-style: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.course-settings > summary::marker {
+    content: none;
+}
+
+.course-settings > summary::-webkit-details-marker {
+    display: none;
+}
+
+.course-settings summary:hover {
+    background: #eef3f8;
+}
+
 .course-list {
     margin: 0;
     padding: 0;
@@ -73,7 +116,16 @@ select {
     font: inherit;
 }
 
-button {
+.allocation-groups {
+    margin-top: 12px;
+}
+
+.allocation-groups > summary {
+    width: fit-content;
+}
+
+button,
+.allocation-groups > summary {
     padding: 10px 20px;
     border: 1px solid #174b7e;
     border-radius: 4px;
@@ -84,13 +136,16 @@ button {
     cursor: pointer;
 }
 
-button:hover {
+button:hover,
+.allocation-groups > summary:hover {
     background: #10385f;
 }
 
 input:focus-visible,
 select:focus-visible,
 button:focus-visible,
+.allocation-groups > summary:focus-visible,
+.course-settings summary:focus-visible,
 a:focus-visible {
     outline: 3px solid #2168af;
     outline-offset: 3px;

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}{{ course.course_id }} | Group Allocation{% endblock %}
+
+{% block content %}
+    <main class="courses-panel coordinator-course-panel">
+        <p><a href="{% url 'coordinator_courses' %}">Back to My Courses</a></p>
+        <div class="coordinator-course-heading">
+            <h1>{{ course.course_id }} — {{ course.title }}</h1>
+            <details class="course-settings"{% if settings_form.errors %} open{% endif %}>
+                <summary aria-label="Course settings">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M10 3h4l.6 2.7 1.5.9 2.7-.8 2 3.5-2 1.9v1.7l2 1.9-2 3.5-2.7-.8-1.5.9L14 21h-4l-.6-2.7-1.5-.9-2.7.8-2-3.5 2-1.9v-1.7l-2-1.9 2-3.5 2.7.8 1.5-.9L10 3Z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                </summary>
+                <h2>Course settings</h2>
+                <form method="post" action="{% url 'coordinator_course_settings' course.course_id %}">
+                    {% csrf_token %}
+                    {{ settings_form.as_p }}
+                    <button type="submit">Save settings</button>
+                </form>
+            </details>
+        </div>
+        <p>Preference deadline: <time datetime="{{ course.preference_deadline|date:'c' }}">{{ course.preference_deadline|date:"j F Y, H:i T" }}</time></p>
+        <p>Enrolled students: {{ enrolled_count }}</p>
+        <p>Maximum preferences: {{ course.max_preferences }}</p>
+        {% for message in messages %}
+            <p role="status">{{ message }}</p>
+        {% endfor %}
+        <div class="course-detail-columns">
+            <section>
+                <h2>Run allocation</h2>
+                {% if run %}
+                    <p>A successful rerun replaces the existing teams and makes the allocation unpublished.</p>
+                {% endif %}
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                    <button type="submit">Run allocation</button>
+                </form>
+            </section>
+            <section>
+                <h2>Current allocation</h2>
+                {% if run %}
+                    <p>Status: {{ run.is_published|yesno:"Published,Unpublished" }}</p>
+                    {% if run.status == 'finished' and not run.is_published %}
+                        <p>Publishing makes groups visible to enrolled students.</p>
+                        <form method="post" action="{% url 'coordinator_publish_allocation' course.course_id %}">
+                            {% csrf_token %}
+                            <button type="submit">Publish allocation</button>
+                        </form>
+                    {% endif %}
+                    <details class="allocation-groups">
+                        <summary>Show groups</summary>
+                        {% for team in teams %}
+                            <h3>Team {{ team.team_number }}</h3>
+                            <ul>
+                                {% for membership in team.memberships.all %}
+                                    <li>{{ membership.student.get_full_name|default:membership.student.username }}</li>
+                                {% endfor %}
+                            </ul>
+                        {% endfor %}
+                    </details>
+                {% else %}
+                    <p>No allocation has been run yet.</p>
+                {% endif %}
+            </section>
+        </div>
+    </main>
+{% endblock %}

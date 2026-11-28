@@ -18,12 +18,27 @@ from django.contrib import admin
 from django.contrib.auth.views import LogoutView
 from django.urls import path
 
-from accounts.views import RoleLoginView, student_course_detail, student_courses
+from accounts.views import (
+    RoleLoginView, coordinator_course_detail, coordinator_course_settings, coordinator_courses,
+    coordinator_publish_allocation, student_course_detail, student_courses,
+)
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('login/', RoleLoginView.as_view(), name='login'),
     path('logout/', LogoutView.as_view(next_page='login'), name='logout'),
+    path('coordinator/courses/', coordinator_courses, name='coordinator_courses'),
+    path(
+        'coordinator/courses/<path:course_id>/settings/',
+        coordinator_course_settings,
+        name='coordinator_course_settings',
+    ),
+    path(
+        'coordinator/courses/<path:course_id>/publish/',
+        coordinator_publish_allocation,
+        name='coordinator_publish_allocation',
+    ),
+    path('coordinator/courses/<path:course_id>/', coordinator_course_detail, name='coordinator_course_detail'),
     path('student/courses/', student_courses, name='student_courses'),
     path('student/courses/<path:course_id>/', student_course_detail, name='student_course_detail'),
 ]
